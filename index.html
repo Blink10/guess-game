@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Guess Game</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f2f2f2;
+        margin: 0;
+      }
+
+      .main-container {
+        max-width: 550px;
+        margin: 60px auto;
+        padding: 25px;
+        background-color: white;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+      }
+
+      #guess-value {
+        display: block;
+        width: 100%;
+        max-width: 300px;
+        box-sizing: border-box;
+        padding: 8px;
+        font-size: 18px;
+        margin-bottom: 15px;
+      }
+
+      button {
+        background-color: blue;
+        color: white;
+        padding: 8px 15px;
+        font-size: 18px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      #guess-btn {
+        display: none;
+      }
+
+      #result {
+        min-height: 22px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-container">
+      <h2>Guess Game</h2>
+      <div style="margin-bottom: 10px">
+        Guess a number between 1 - 20, you have 5 chances.
+      </div>
+      <div class="input">
+        <input type="text" id="guess-value" name="guess-value" aria-label="Your guess" autocomplete="off" />
+        <button id="guess-btn">Guess!</button>
+        <button id="restart-btn">Restart</button>
+      </div>
+      <hr />
+      <div id="attempt-text" style="margin-bottom: 10px">
+        Attempt <span id="attempt">0</span>/5
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </div>
+
+    <script>
+      let target = 0;
+      let attempt = 0;
+
+      let guessValue = document.getElementById("guess-value");
+      let guessBtn = document.getElementById("guess-btn");
+      let restartBtn = document.getElementById("restart-btn");
+      let attemptText = document.getElementById("attempt");
+      let result = document.getElementById("result");
+
+      function isNumeric(value) {
+        return value.trim() !== "" && Number.isFinite(Number(value));
+      }
+
+      // Start a new game
+      function restartGame() {
+        target = Math.floor(Math.random() * 20) + 1;
+        attempt = 0;
+        attemptText.textContent = attempt;
+        result.textContent = "";
+        result.style.color = "black";
+        guessValue.value = "";
+        restartBtn.style.display = "none";
+        guessBtn.style.display = "inline-block";
+        guessValue.focus();
+      }
+
+      function endGame() {
+        guessBtn.style.display = "none";
+        restartBtn.style.display = "inline-block";
+      }
+
+      // Check the player's guess
+      function checkGuess() {
+        if (!isNumeric(guessValue.value)) {
+          return;
+        }
+
+        let number = Number(guessValue.value);
+        attempt++;
+        attemptText.textContent = attempt;
+
+        if (number === target) {
+          result.textContent = "You WIN";
+          result.style.color = "green";
+          endGame();
+        } else if (attempt === 5) {
+          result.textContent = "You LOSE";
+          result.style.color = "red";
+          endGame();
+        } else if (number > target) {
+          result.textContent = number + " is too high";
+        } else {
+          result.textContent = number + " is too low";
+        }
+
+        guessValue.value = "0";
+        guessValue.focus();
+      }
+
+      restartBtn.onclick = restartGame;
+      guessBtn.onclick = checkGuess;
+
+      // Reset the input when the page is opened
+      guessValue.value = "";
+    </script>
+  </body>
+</html>
